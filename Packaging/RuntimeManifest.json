@@ -1,0 +1,10 @@
+{
+  "schema": "nfb-runtime-manifest-v1",
+  "edition": "DevelopmentPreview",
+  "files": [
+    "APEX-OPTIMIZER.ps1", "Core.ps1", "Theme.ps1", "Widgets.ps1",
+    "TweakCatalog.ps1", "Contracts.ps1", "Recovery.ps1", "Engine.ps1",
+    "Planning.ps1", "Governor.ps1", "Security.ps1", "Ownership.ps1", "Startup.ps1", "Scheduler.ps1", "Startup-Runner.ps1", "Authentication.ps1", "Deployment.ps1", "PolicyProvenance.ps1", "Broker-Console.ps1", "DashboardPanel.ps1", "Dialogs.ps1", "GUI.ps1",
+    "Recovery-Console.ps1", "Run-APEX-OPTIMIZER.bat"
+  ]
+}

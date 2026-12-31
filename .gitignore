@@ -1,0 +1,10 @@
+TestResults/
+artifacts/
+*.tmp
+*.pfx
+*.p12
+*.key
+credentials*.json
+.env
+.env.*
+*.pem

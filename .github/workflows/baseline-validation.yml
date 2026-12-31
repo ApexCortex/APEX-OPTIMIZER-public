@@ -1,0 +1,100 @@
+# Read-only parser and mocked tests only. Never run live optimization on GitHub-hosted runners.
+name: Baseline PowerShell validation
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows-powershell-51:
+    name: Windows PowerShell 5.1 mock baseline
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse active PowerShell source without execution
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -Path . -Recurse -File -Filter '*.ps1' | Where-Object {
+            $_.FullName -notmatch '[\\/](TestResults|artifacts)[\\/]'
+          })
+          if ($files.Count -eq 0) { throw 'No PowerShell sources discovered.' }
+          $problems = @()
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$parseErrors
+            )
+            foreach ($parseError in @($parseErrors)) {
+              $problems += "$($file.FullName): $($parseError.Message)"
+            }
+          }
+          if ($problems.Count -gt 0) {
+            $problems | ForEach-Object { Write-Host "::error::$_" }
+            throw "$($problems.Count) PowerShell parse error(s)."
+          }
+          Write-Host "Parsed $($files.Count) active PowerShell files with no errors."
+
+      - name: Mocked foundation regression
+        shell: powershell
+        run: |
+          & .\Tests\Test-Foundation.ps1
+
+      - name: Synthetic dependency planner regression
+        shell: powershell
+        run: |
+          & .\Tests\Test-Planning.ps1
+
+
+  powershell-7:
+    name: PowerShell 7 mock baseline
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Parse active PowerShell source without execution
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $files = @(Get-ChildItem -Path . -Recurse -File -Filter '*.ps1' | Where-Object {
+            $_.FullName -notmatch '[\\/](TestResults|artifacts)[\\/]'
+          })
+          if ($files.Count -eq 0) { throw 'No PowerShell sources discovered.' }
+          $problems = @()
+          foreach ($file in $files) {
+            $tokens = $null
+            $parseErrors = $null
+            $null = [System.Management.Automation.Language.Parser]::ParseFile(
+              $file.FullName, [ref]$tokens, [ref]$parseErrors
+            )
+            foreach ($parseError in @($parseErrors)) {
+              $problems += "$($file.FullName): $($parseError.Message)"
+            }
+          }
+          if ($problems.Count -gt 0) {
+            $problems | ForEach-Object { Write-Host "::error::$_" }
+            throw "$($problems.Count) PowerShell parse error(s)."
+          }
+          Write-Host "Parsed $($files.Count) active PowerShell files with no errors."
+
+      - name: Mocked foundation regression
+        shell: pwsh
+        run: |
+          & .\Tests\Test-Foundation.ps1
+
+      - name: Synthetic dependency planner regression
+        shell: pwsh
+        run: |
+          & .\Tests\Test-Planning.ps1
